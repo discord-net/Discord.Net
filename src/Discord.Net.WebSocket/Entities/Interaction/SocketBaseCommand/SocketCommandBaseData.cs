@@ -9,6 +9,9 @@ namespace Discord.WebSocket
     public class SocketCommandBaseData<TOption> : SocketEntity<ulong>, IApplicationCommandInteractionData where TOption : IApplicationCommandInteractionDataOption
     {
         /// <inheritdoc/>
+        public ApplicationCommandType Type { get; private set; }
+
+        /// <inheritdoc/>
         public string Name { get; private set; }
 
         /// <summary>
@@ -36,6 +39,7 @@ namespace Discord.WebSocket
 
         internal virtual void Update(Model model)
         {
+            Type = model.Type;
             Name = model.Name;
         }
 

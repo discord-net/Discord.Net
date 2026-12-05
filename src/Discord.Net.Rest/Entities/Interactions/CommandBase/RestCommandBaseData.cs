@@ -13,6 +13,9 @@ namespace Discord.Rest
     public class RestCommandBaseData<TOption> : RestEntity<ulong>, IApplicationCommandInteractionData where TOption : IApplicationCommandInteractionDataOption
     {
         /// <inheritdoc/>
+        public ApplicationCommandType Type { get; private set; }
+
+        /// <inheritdoc/>
         public string Name { get; private set; }
 
         /// <summary>
@@ -36,6 +39,7 @@ namespace Discord.Rest
 
         internal virtual Task UpdateAsync(DiscordRestClient client, Model model, RestGuild guild, ulong? guildId, IRestMessageChannel channel, bool doApiCall)
         {
+            Type = model.Type;
             Name = model.Name;
             if (model.Resolved.IsSpecified && ResolvableData == null)
             {

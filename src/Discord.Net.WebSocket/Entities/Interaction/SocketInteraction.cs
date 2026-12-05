@@ -123,6 +123,7 @@ namespace Discord.WebSocket
                     ApplicationCommandType.Slash => SocketSlashCommand.Create(client, model, channel, user),
                     ApplicationCommandType.Message => SocketMessageCommand.Create(client, model, channel, user),
                     ApplicationCommandType.User => SocketUserCommand.Create(client, model, channel, user),
+                    ApplicationCommandType.PrimaryEntryPoint => SocketEntrypointCommand.Create(client, model, channel, user),
                     _ => null
                 };
             }
