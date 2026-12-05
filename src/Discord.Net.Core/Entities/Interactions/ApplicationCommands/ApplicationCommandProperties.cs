@@ -45,8 +45,8 @@ namespace Discord
                         Preconditions.AtLeast(name.Length, 1, nameof(name));
                         Preconditions.AtMost(name.Length, SlashCommandBuilder.MaxNameLength, nameof(name));
 
-                        if (Type == ApplicationCommandType.Slash && !Regex.IsMatch(name, @"^[-_\p{L}\p{N}\p{IsDevanagari}\p{IsThai}]{1,32}$"))
-                            throw new ArgumentException(@$"Name must match the regex ^[-_\p{{L}}\p{{N}}\p{{IsDevanagari}}\p{{IsThai}}]{{1,32}}$. Value: ""{name}""", nameof(name));
+                        if (Type == ApplicationCommandType.Slash || Type == ApplicationCommandType.PrimaryEntryPoint)
+                            SlashCommandBuilder.EnsureValidCommandName(name);
                     }
                 }
 
