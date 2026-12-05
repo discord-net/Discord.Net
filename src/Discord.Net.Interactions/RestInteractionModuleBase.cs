@@ -29,6 +29,14 @@ namespace Discord.Interactions
             => HandleInteractionAsync(x => x.Defer(ephemeral, options));
 
         /// <summary>
+        ///     Launches the Activity associated with a Primary Entry Point interaction.
+        /// </summary>
+        /// <param name="options">The request options for this response.</param>
+        /// <returns>A task representing the operation of creating the interaction response.</returns>
+        protected override Task RespondWithActivityAsync(RequestOptions options = null)
+            => HandleInteractionAsync(x => x.RespondWithActivity(options));
+
+        /// <summary>
         ///     Respond to a Rest based Discord Interaction using the <see cref="InteractionServiceConfig.RestResponseCallback"/> delegate.
         /// </summary>
         /// <param name="text">The text of the message to be sent.</param>

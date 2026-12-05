@@ -13,6 +13,11 @@ namespace Discord
         ulong Id { get; }
 
         /// <summary>
+        ///     Gets the type of this command.
+        /// </summary>
+        ApplicationCommandType Type { get; }
+
+        /// <summary>
         ///     Gets the name of this command.
         /// </summary>
         string Name { get; }

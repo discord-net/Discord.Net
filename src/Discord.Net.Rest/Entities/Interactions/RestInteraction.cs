@@ -134,6 +134,7 @@ namespace Discord.Rest
                     ApplicationCommandType.Slash => await RestSlashCommand.CreateAsync(client, model, doApiCall).ConfigureAwait(false),
                     ApplicationCommandType.Message => await RestMessageCommand.CreateAsync(client, model, doApiCall).ConfigureAwait(false),
                     ApplicationCommandType.User => await RestUserCommand.CreateAsync(client, model, doApiCall).ConfigureAwait(false),
+                    ApplicationCommandType.PrimaryEntryPoint => await RestEntrypointCommand.CreateAsync(client, model, doApiCall).ConfigureAwait(false),
                     _ => null
                 };
             }
@@ -345,6 +346,14 @@ namespace Discord.Rest
             AllowedMentions allowedMentions = null, MessageComponent components = null, Embed embed = null, RequestOptions options = null, PollProperties poll = null, MessageFlags flags = MessageFlags.None);
 
         /// <summary>
+        ///     Responds to a Primary Entry Point interaction by launching the Activity associated with the application.
+        /// </summary>
+        /// <param name="options">The request options for this response.</param>
+        /// <returns>A serialized interaction response payload.</returns>
+        public virtual string RespondWithActivity(RequestOptions options = null)
+            => throw new NotSupportedException("Only Primary Entry Point interactions can launch an Activity.");
+
+        /// <summary>
         ///     Sends a followup message for this interaction.
         /// </summary>
         /// <param name="text">The text of the message to be sent.</param>
@@ -452,6 +461,10 @@ namespace Discord.Rest
         /// <inheritdoc/>
         public Task RespondWithPremiumRequiredAsync(RequestOptions options = null)
             => InteractionHelper.RespondWithPremiumRequiredAsync(Discord, Id, Token, options);
+
+        /// <inheritdoc/>
+        public virtual Task RespondWithActivityAsync(RequestOptions options = null)
+            => Task.FromResult(RespondWithActivity(options));
 
         #region  IDiscordInteraction
         /// <inheritdoc/>

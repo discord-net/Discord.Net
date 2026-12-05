@@ -20,6 +20,11 @@ namespace Discord
         ApplicationCommandType Type { get; }
 
         /// <summary>
+        ///     Gets how a primary entry point command is handled; <see langword="null"/> for other command types.
+        /// </summary>
+        EntrypointCommandHandlerType? HandlerType { get; }
+
+        /// <summary>
         ///     Gets the name of the command.
         /// </summary>
         string Name { get; }

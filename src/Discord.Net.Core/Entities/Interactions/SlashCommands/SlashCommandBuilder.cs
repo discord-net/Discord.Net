@@ -439,8 +439,8 @@ namespace Discord
             Preconditions.AtMost(name.Length, MaxNameLength, nameof(name));
 
             // https://discord.com/developers/docs/interactions/application-commands
-            if (!Regex.IsMatch(name, @"^[-_\p{L}\p{N}\p{IsDevanagari}\p{IsThai}]{1,32}$"))
-                throw new ArgumentException(@$"Name must match the regex ^[-_\p{{L]}}\p{{N}}\p{{IsDevanagari}}\p{{IsThai}}]{{1,32}}$. Value: ""{name}""", nameof(name));
+            if (!Regex.IsMatch(name, @"^[-_\u02BC\p{L}\p{N}\p{IsDevanagari}\p{IsThai}]{1,32}$"))
+                throw new ArgumentException(@$"Name must match the regex ^[-_\u02BC\p{{L}}\p{{N}}\p{{IsDevanagari}}\p{{IsThai}}]{{1,32}}$. Value: ""{name}""", nameof(name));
 
             if (name.Any(char.IsUpper))
                 throw new FormatException($"Name cannot contain any uppercase characters. Value: \"{name}\"");

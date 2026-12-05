@@ -32,6 +32,7 @@ namespace Discord.Interactions
             {
                 SlashCommandExecuted += value;
                 ContextCommandExecuted += value;
+                EntryPointCommandExecuted += value;
                 ComponentCommandExecuted += value;
                 AutocompleteCommandExecuted += value;
                 ModalCommandExecuted += value;
@@ -40,6 +41,7 @@ namespace Discord.Interactions
             {
                 SlashCommandExecuted -= value;
                 ContextCommandExecuted -= value;
+                EntryPointCommandExecuted -= value;
                 ComponentCommandExecuted -= value;
                 AutocompleteCommandExecuted -= value;
                 ModalCommandExecuted -= value;
@@ -57,6 +59,12 @@ namespace Discord.Interactions
         /// </summary>
         public event Func<ContextCommandInfo, IInteractionContext, IResult, Task> ContextCommandExecuted { add { _contextCommandExecutedEvent.Add(value); } remove { _contextCommandExecutedEvent.Remove(value); } }
         internal readonly AsyncEvent<Func<ContextCommandInfo, IInteractionContext, IResult, Task>> _contextCommandExecutedEvent = new();
+
+        /// <summary>
+        ///     Occurs when a Primary Entry Point command is executed.
+        /// </summary>
+        public event Func<EntrypointCommandInfo, IInteractionContext, IResult, Task> EntryPointCommandExecuted { add { _entryPointCommandExecutedEvent.Add(value); } remove { _entryPointCommandExecutedEvent.Remove(value); } }
+        internal readonly AsyncEvent<Func<EntrypointCommandInfo, IInteractionContext, IResult, Task>> _entryPointCommandExecutedEvent = new();
 
         /// <summary>
         ///     Occurs when a Message Component command is executed.
@@ -90,6 +98,7 @@ namespace Discord.Interactions
         private readonly ConcurrentDictionary<Type, ModuleInfo> _typedModuleDefs;
         private readonly CommandMap<SlashCommandInfo> _slashCommandMap;
         private readonly ConcurrentDictionary<ApplicationCommandType, CommandMap<ContextCommandInfo>> _contextCommandMaps;
+        private readonly CommandMap<EntrypointCommandInfo> _entryPointCommandMap;
         private readonly CommandMap<ComponentCommandInfo> _componentCommandMap;
         private readonly CommandMap<AutocompleteCommandInfo> _autocompleteCommandMap;
         private readonly CommandMap<ModalCommandInfo> _modalCommandMap;
@@ -129,6 +138,11 @@ namespace Discord.Interactions
         ///     Represents all Context Commands loaded within <see cref="InteractionService"/>.
         /// </summary>
         public IReadOnlyList<ContextCommandInfo> ContextCommands => _moduleDefs.SelectMany(x => x.ContextCommands).ToList();
+
+        /// <summary>
+        ///     Represents all Primary Entry Point Commands loaded within <see cref="InteractionService"/>.
+        /// </summary>
+        public IReadOnlyList<EntrypointCommandInfo> EntryPointCommands => _moduleDefs.SelectMany(x => x.EntryPointCommands).ToList();
 
         /// <summary>
         ///     Represents all Component Commands loaded within <see cref="InteractionService"/>.
@@ -175,6 +189,7 @@ namespace Discord.Interactions
 
             _slashCommandMap = new CommandMap<SlashCommandInfo>(this);
             _contextCommandMaps = new ConcurrentDictionary<ApplicationCommandType, CommandMap<ContextCommandInfo>>();
+            _entryPointCommandMap = new CommandMap<EntrypointCommandInfo>(this);
             _componentCommandMap = new CommandMap<ComponentCommandInfo>(this, config.InteractionCustomIdDelimiters);
             _autocompleteCommandMap = new CommandMap<AutocompleteCommandInfo>(this);
             _modalCommandMap = new CommandMap<ModalCommandInfo>(this, config.InteractionCustomIdDelimiters);
@@ -473,6 +488,9 @@ namespace Discord.Interactions
                     case ContextCommandInfo contextCommand:
                         props.Add(contextCommand.ToApplicationCommandProps());
                         break;
+                    case EntrypointCommandInfo entryPointCommand:
+                        props.Add(entryPointCommand.ToApplicationCommandProps());
+                        break;
                     default:
                         throw new InvalidOperationException($"Command type {command.GetType().FullName} isn't supported yet");
                 }
@@ -582,6 +600,9 @@ namespace Discord.Interactions
                     case ContextCommandInfo contextCommand:
                         props.Add(contextCommand.ToApplicationCommandProps());
                         break;
+                    case EntrypointCommandInfo entryPointCommand:
+                        props.Add(entryPointCommand.ToApplicationCommandProps());
+                        break;
                     default:
                         throw new InvalidOperationException($"Command type {command.GetType().FullName} isn't supported yet");
                 }
@@ -606,6 +627,9 @@ namespace Discord.Interactions
 
             foreach (var command in module.ContextCommands)
                 _contextCommandMaps.GetOrAdd(command.CommandType, new CommandMap<ContextCommandInfo>(this)).AddCommand(command, command.IgnoreGroupNames);
+
+            foreach (var command in module.EntryPointCommands)
+                _entryPointCommandMap.AddCommand(command, command.IgnoreGroupNames);
 
             foreach (var interaction in module.ComponentCommands)
                 _componentCommandMap.AddCommand(interaction, interaction.IgnoreGroupNames);
@@ -729,6 +753,9 @@ namespace Discord.Interactions
                 _slashCommandMap.RemoveCommand(command);
             }
 
+            foreach (var command in moduleInfo.EntryPointCommands)
+                _entryPointCommandMap.RemoveCommand(command);
+
             return true;
         }
 
@@ -773,6 +800,14 @@ namespace Discord.Interactions
             => _contextCommandMaps[ApplicationCommandType.Message].GetCommand(messageCommandInteraction.Data.Name);
 
         /// <summary>
+        ///     Search the registered primary entry point commands using an <see cref="IApplicationCommandInteraction"/>.
+        /// </summary>
+        /// <param name="entryPointInteraction">Interaction entity to perform the search with.</param>
+        /// <returns>The search result containing the matching entry point command, if found.</returns>
+        public SearchResult<EntrypointCommandInfo> SearchEntryPointCommand(IApplicationCommandInteraction entryPointInteraction)
+            => _entryPointCommandMap.GetCommand(entryPointInteraction.Data.Name);
+
+        /// <summary>
         ///     Search the registered slash commands using a <see cref="IAutocompleteInteraction"/>.
         /// </summary>
         /// <param name="autocompleteInteraction">Interaction entity to perform the search with.</param>
@@ -804,6 +839,7 @@ namespace Discord.Interactions
                 IComponentInteraction messageComponent => await ExecuteComponentCommandAsync(context, messageComponent.Data.CustomId, services).ConfigureAwait(false),
                 IUserCommandInteraction userCommand => await ExecuteContextCommandAsync(context, userCommand.Data.Name, ApplicationCommandType.User, services).ConfigureAwait(false),
                 IMessageCommandInteraction messageCommand => await ExecuteContextCommandAsync(context, messageCommand.Data.Name, ApplicationCommandType.Message, services).ConfigureAwait(false),
+                IApplicationCommandInteraction { Data.Type: ApplicationCommandType.PrimaryEntryPoint } entryPointCommand => await ExecuteEntryPointCommandAsync(context, entryPointCommand, services).ConfigureAwait(false),
                 IAutocompleteInteraction autocomplete => await ExecuteAutocompleteAsync(context, autocomplete, services).ConfigureAwait(false),
                 IModalInteraction modalCommand => await ExecuteModalCommandAsync(context, modalCommand.Data.CustomId, services).ConfigureAwait(false),
                 _ => throw new InvalidOperationException($"{interaction.Type} interaction type cannot be executed by the Interaction service"),
@@ -840,6 +876,20 @@ namespace Discord.Interactions
                 await _contextCommandExecutedEvent.InvokeAsync(null, context, result).ConfigureAwait(false);
                 return result;
             }
+            return await result.Command.ExecuteAsync(context, services).ConfigureAwait(false);
+        }
+
+        private async Task<IResult> ExecuteEntryPointCommandAsync(IInteractionContext context, IApplicationCommandInteraction interaction, IServiceProvider services)
+        {
+            var result = SearchEntryPointCommand(interaction);
+
+            if (!result.IsSuccess)
+            {
+                await _cmdLogger.DebugAsync($"Unknown primary entry point command, skipping execution ({result.Text.ToUpper()})");
+                await _entryPointCommandExecutedEvent.InvokeAsync(null, context, result).ConfigureAwait(false);
+                return result;
+            }
+
             return await result.Command.ExecuteAsync(context, services).ConfigureAwait(false);
         }
 
@@ -1403,6 +1453,19 @@ namespace Discord.Interactions
             var module = GetModuleInfo<TModule>();
 
             return module.ContextCommands.First(x => x.MethodName == methodName);
+        }
+
+        /// <summary>
+        ///     Gets an <see cref="EntrypointCommandInfo"/>.
+        /// </summary>
+        /// <typeparam name="TModule">Declaring module type of this command.</typeparam>
+        /// <param name="methodName">Name of the handler method.</param>
+        /// <returns>The entry point command info declared by the module.</returns>
+        public EntrypointCommandInfo GetEntryPointCommandInfo<TModule>(string methodName) where TModule : class
+        {
+            var module = GetModuleInfo<TModule>();
+
+            return module.EntryPointCommands.First(x => x.MethodName == methodName);
         }
 
         /// <summary>

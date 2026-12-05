@@ -96,6 +96,9 @@ namespace Discord.Rest
             {
                 Name = arg.Name.Value,
                 Type = arg.Type,
+                HandlerType = arg is PrimaryEntryPointCommandProperties primaryEntryPoint
+                    ? primaryEntryPoint.HandlerType
+                    : Optional<EntrypointCommandHandlerType>.Unspecified,
                 DefaultPermission = arg.IsDefaultPermission.IsSpecified
                         ? arg.IsDefaultPermission.Value
                         : Optional<bool>.Unspecified,
@@ -120,6 +123,11 @@ namespace Discord.Rest
                     ? slashProps.Options.Value.Select(x => new ApplicationCommandOption(x)).ToArray()
                     : Optional<ApplicationCommandOption[]>.Unspecified;
             }
+            else if (arg is PrimaryEntryPointCommandProperties primaryEntryPointProps)
+            {
+                Preconditions.NotNullOrEmpty(primaryEntryPointProps.Description, nameof(primaryEntryPointProps.Description));
+                model.Description = primaryEntryPointProps.Description.Value;
+            }
 
             return client.ApiClient.CreateGlobalApplicationCommandAsync(model, options);
         }
@@ -139,6 +147,9 @@ namespace Discord.Rest
                 {
                     Name = arg.Name.Value,
                     Type = arg.Type,
+                    HandlerType = arg is PrimaryEntryPointCommandProperties primaryEntryPoint
+                        ? primaryEntryPoint.HandlerType
+                        : Optional<EntrypointCommandHandlerType>.Unspecified,
                     DefaultPermission = arg.IsDefaultPermission.IsSpecified
                         ? arg.IsDefaultPermission.Value
                         : Optional<bool>.Unspecified,
@@ -163,6 +174,11 @@ namespace Discord.Rest
                         ? slashProps.Options.Value.Select(x => new ApplicationCommandOption(x)).ToArray()
                         : Optional<ApplicationCommandOption[]>.Unspecified;
                 }
+                else if (arg is PrimaryEntryPointCommandProperties primaryEntryPointProps)
+                {
+                    Preconditions.NotNullOrEmpty(primaryEntryPointProps.Description, nameof(primaryEntryPointProps.Description));
+                    model.Description = primaryEntryPointProps.Description.Value;
+                }
 
                 models.Add(model);
             }
@@ -180,6 +196,9 @@ namespace Discord.Rest
             foreach (var arg in args)
             {
                 Preconditions.NotNullOrEmpty(arg.Name, nameof(arg.Name));
+
+                if (arg.Type is ApplicationCommandType.PrimaryEntryPoint)
+                    throw new ArgumentException("Primary entry point commands can only be global.", nameof(arg));
 
                 var model = new CreateApplicationCommandParams
                 {
@@ -229,6 +248,8 @@ namespace Discord.Rest
                     return new MessageCommandProperties() as TArg;
                 case true when (typeof(TArg) == typeof(UserCommandProperties) || isBaseClass) && command.Type == ApplicationCommandType.User:
                     return new UserCommandProperties() as TArg;
+                case true when (typeof(TArg) == typeof(PrimaryEntryPointCommandProperties) || isBaseClass) && command.Type == ApplicationCommandType.PrimaryEntryPoint:
+                    return new PrimaryEntryPointCommandProperties() as TArg;
                 default:
                     throw new InvalidOperationException($"Cannot modify application command of type {command.Type} with the parameter type {typeof(TArg).FullName}");
             }
@@ -254,6 +275,9 @@ namespace Discord.Rest
             var model = new ModifyApplicationCommandParams
             {
                 Name = args.Name,
+                Handler = args is PrimaryEntryPointCommandProperties primaryEntryPoint
+                    ? primaryEntryPoint.HandlerType
+                    : Optional<EntrypointCommandHandlerType>.Unspecified,
                 DefaultPermission = args.IsDefaultPermission.IsSpecified
                         ? args.IsDefaultPermission.Value
                         : Optional<bool>.Unspecified,
@@ -285,6 +309,10 @@ namespace Discord.Rest
                     ? slashProps.Options.Value.Select(x => new ApplicationCommandOption(x)).ToArray()
                     : Optional<ApplicationCommandOption[]>.Unspecified;
             }
+            else if (args is PrimaryEntryPointCommandProperties primaryEntryPointProps)
+            {
+                model.Description = primaryEntryPointProps.Description;
+            }
 
             return client.ApiClient.ModifyGlobalApplicationCommandAsync(model, command.Id, options);
         }
@@ -299,6 +327,7 @@ namespace Discord.Rest
         #endregion
 
         #region Guild Commands
+
         public static Task<ApplicationCommand> CreateGuildCommandAsync<TArg>(BaseDiscordClient client, ulong guildId,
             Action<TArg> func, RequestOptions options) where TArg : ApplicationCommandProperties
         {
@@ -310,6 +339,9 @@ namespace Discord.Rest
         public static Task<ApplicationCommand> CreateGuildCommandAsync(BaseDiscordClient client, ulong guildId,
            ApplicationCommandProperties arg, RequestOptions options = null)
         {
+            if (arg.Type is ApplicationCommandType.PrimaryEntryPoint)
+                throw new ArgumentException("Primary entry point commands can only be global.", nameof(arg));
+
             var model = new CreateApplicationCommandParams
             {
                 Name = arg.Name.Value,
@@ -351,6 +383,9 @@ namespace Discord.Rest
         public static Task<ApplicationCommand> ModifyGuildCommandAsync(BaseDiscordClient client, IApplicationCommand command, ulong guildId,
             ApplicationCommandProperties arg, RequestOptions options = null)
         {
+            if (arg.Type is ApplicationCommandType.PrimaryEntryPoint)
+                throw new ArgumentException("Primary entry point commands can only be global.", nameof(arg));
+
             var model = new ModifyApplicationCommandParams
             {
                 Name = arg.Name,

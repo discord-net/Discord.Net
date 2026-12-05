@@ -15,6 +15,7 @@ namespace Discord.Interactions.Builders
         private readonly List<ModuleBuilder> _subModules;
         private readonly List<SlashCommandBuilder> _slashCommands;
         private readonly List<ContextCommandBuilder> _contextCommands;
+        private readonly List<EntrypointCommandBuilder> _entryPointCommands;
         private readonly List<ComponentCommandBuilder> _componentCommands;
         private readonly List<AutocompleteCommandBuilder> _autocompleteCommands;
         private readonly List<ModalCommandBuilder> _modalCommands;
@@ -102,6 +103,11 @@ namespace Discord.Interactions.Builders
         public IReadOnlyList<ContextCommandBuilder> ContextCommands => _contextCommands;
 
         /// <summary>
+        ///     Gets a collection of the Entry Point Commands of this module.
+        /// </summary>
+        public IReadOnlyList<EntrypointCommandBuilder> EntryPointCommands => _entryPointCommands;
+
+        /// <summary>
         ///     Gets a collection of the Component Commands of this module.
         /// </summary>
         public IReadOnlyList<ComponentCommandBuilder> ComponentCommands => _componentCommands;
@@ -137,6 +143,7 @@ namespace Discord.Interactions.Builders
             _subModules = new List<ModuleBuilder>();
             _slashCommands = new List<SlashCommandBuilder>();
             _contextCommands = new List<ContextCommandBuilder>();
+            _entryPointCommands = new List<EntrypointCommandBuilder>();
             _componentCommands = new List<ComponentCommandBuilder>();
             _autocompleteCommands = new List<AutocompleteCommandBuilder>();
             _modalCommands = new List<ModalCommandBuilder>();
@@ -333,6 +340,28 @@ namespace Discord.Interactions.Builders
             var command = new ContextCommandBuilder(this, name, callback);
             configure(command);
             _contextCommands.Add(command);
+            return this;
+        }
+
+        /// <summary>
+        ///     Adds an entry point command builder to <see cref="EntryPointCommands"/>.
+        /// </summary>
+        public ModuleBuilder AddEntryPointCommand(Action<EntrypointCommandBuilder> configure)
+        {
+            var command = new EntrypointCommandBuilder(this);
+            configure(command);
+            _entryPointCommands.Add(command);
+            return this;
+        }
+
+        /// <summary>
+        ///     Adds an entry point command builder to <see cref="EntryPointCommands"/>.
+        /// </summary>
+        public ModuleBuilder AddEntryPointCommand(string name, ExecuteCallback callback, Action<EntrypointCommandBuilder> configure)
+        {
+            var command = new EntrypointCommandBuilder(this, name, callback);
+            configure(command);
+            _entryPointCommands.Add(command);
             return this;
         }
 

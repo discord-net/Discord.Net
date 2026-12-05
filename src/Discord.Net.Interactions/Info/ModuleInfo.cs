@@ -75,6 +75,11 @@ namespace Discord.Interactions
         public IReadOnlyList<ContextCommandInfo> ContextCommands { get; }
 
         /// <summary>
+        ///     Gets the Entry Point Commands that are declared in this module.
+        /// </summary>
+        public IReadOnlyList<EntrypointCommandInfo> EntryPointCommands { get; }
+
+        /// <summary>
         ///     Gets the Component Commands that are declared in this module.
         /// </summary>
         public IReadOnlyCollection<ComponentCommandInfo> ComponentCommands { get; }
@@ -145,6 +150,7 @@ namespace Discord.Interactions
             DefaultMemberPermissions = BuildDefaultMemberPermissions(builder);
             SlashCommands = BuildSlashCommands(builder).ToImmutableArray();
             ContextCommands = BuildContextCommands(builder).ToImmutableArray();
+            EntryPointCommands = BuildEntryPointCommands(builder).ToImmutableArray();
             ComponentCommands = BuildComponentCommands(builder).ToImmutableArray();
             AutocompleteCommands = BuildAutocompleteCommands(builder).ToImmutableArray();
             ModalCommands = BuildModalCommands(builder).ToImmutableArray();
@@ -184,6 +190,16 @@ namespace Discord.Interactions
             var result = new List<ContextCommandInfo>();
 
             foreach (Builders.ContextCommandBuilder commandBuilder in builder.ContextCommands)
+                result.Add(commandBuilder.Build(this, CommandService));
+
+            return result;
+        }
+
+        private IEnumerable<EntrypointCommandInfo> BuildEntryPointCommands(ModuleBuilder builder)
+        {
+            var result = new List<EntrypointCommandInfo>();
+
+            foreach (Builders.EntrypointCommandBuilder commandBuilder in builder.EntryPointCommands)
                 result.Add(commandBuilder.Build(this, CommandService));
 
             return result;

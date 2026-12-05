@@ -374,6 +374,33 @@ namespace Discord.WebSocket
             return InteractionHelper.SendFollowupAsync(Discord, args, Token, Channel, options);
         }
 
+        /// <inheritdoc/>
+        public override async Task RespondWithActivityAsync(RequestOptions options = null)
+        {
+            if (Data?.Type != ApplicationCommandType.PrimaryEntryPoint)
+                throw new InvalidOperationException("Only Primary Entry Point interactions can launch an Activity.");
+
+            if (!IsValidToken)
+                throw new InvalidOperationException("Interaction token is no longer valid");
+
+            if (!InteractionHelper.CanSendResponse(this) && Discord.ResponseInternalTimeCheck)
+                throw new TimeoutException($"Cannot respond to an interaction after {InteractionHelper.ResponseTimeLimit} seconds!");
+
+            var response = new API.InteractionResponse
+            {
+                Type = InteractionResponseType.LaunchActivity
+            };
+
+            lock (_lock)
+            {
+                if (HasResponded)
+                    throw new InvalidOperationException("Cannot respond or defer twice to the same interaction");
+            }
+
+            await Discord.Rest.ApiClient.CreateInteractionResponseAsync(response, Id, Token, options).ConfigureAwait(false);
+            HasResponded = true;
+        }
+
         /// <summary>
         ///     Acknowledges this interaction with the <see cref="InteractionResponseType.DeferredChannelMessageWithSource"/>.
         /// </summary>

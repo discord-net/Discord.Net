@@ -123,6 +123,7 @@ namespace Discord.WebSocket
                     ApplicationCommandType.Slash => SocketSlashCommand.Create(client, model, channel, user),
                     ApplicationCommandType.Message => SocketMessageCommand.Create(client, model, channel, user),
                     ApplicationCommandType.User => SocketUserCommand.Create(client, model, channel, user),
+                    ApplicationCommandType.PrimaryEntryPoint => SocketEntrypointCommand.Create(client, model, channel, user),
                     _ => null
                 };
             }
@@ -469,6 +470,10 @@ namespace Discord.WebSocket
         /// <inheritdoc/>
         public Task RespondWithPremiumRequiredAsync(RequestOptions options = null)
             => InteractionHelper.RespondWithPremiumRequiredAsync(Discord, Id, Token, options);
+
+        /// <inheritdoc/>
+        public virtual Task RespondWithActivityAsync(RequestOptions options = null)
+            => throw new NotSupportedException("Only Primary Entry Point interactions can launch an Activity.");
 
         #endregion
 
