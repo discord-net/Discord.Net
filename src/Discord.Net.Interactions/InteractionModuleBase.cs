@@ -128,6 +128,10 @@ namespace Discord.Interactions
         protected virtual Task RespondWithPremiumRequiredAsync(RequestOptions options = null)
             => Context.Interaction.RespondWithPremiumRequiredAsync(options);
 
+        /// <inheritdoc cref="IDiscordInteraction.RespondWithActivityAsync(RequestOptions)"/>
+        protected virtual Task RespondWithActivityAsync(RequestOptions options = null)
+            => Context.Interaction.RespondWithActivityAsync(options);
+
         //IInteractionModuleBase
 
         /// <inheritdoc/>

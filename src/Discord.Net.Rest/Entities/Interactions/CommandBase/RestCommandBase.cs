@@ -325,7 +325,7 @@ namespace Discord.Rest
         }
 
         /// <inheritdoc/>
-        public override Task RespondWithActivityAsync(RequestOptions options = null)
+        public override string RespondWithActivity(RequestOptions options = null)
         {
             if (Data?.Type != ApplicationCommandType.PrimaryEntryPoint)
                 throw new InvalidOperationException("Only Primary Entry Point interactions can launch an Activity.");
@@ -349,7 +349,7 @@ namespace Discord.Rest
                 HasResponded = true;
             }
 
-            return Task.FromResult(SerializePayload(response));
+            return SerializePayload(response);
         }
 
         /// <summary>
