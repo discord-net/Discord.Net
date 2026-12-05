@@ -141,6 +141,34 @@ namespace Discord.Interactions
                 _ => throw new InvalidOperationException($"{commandInfo.CommandType} isn't a supported command type.")
             };
         }
+        public static ApplicationCommandProperties ToApplicationCommandProps(this EntrypointCommandInfo commandInfo)
+        {
+            var localizationManager = commandInfo.Module.CommandService.LocalizationManager;
+            var commandPath = commandInfo.GetCommandPath();
+
+            return new PrimaryEntryPointCommandBuilder
+            {
+                Name = commandInfo.Name,
+                Description = commandInfo.Description,
+                HandlerType = commandInfo.HandlerType,
+                IsDefaultPermission = commandInfo.DefaultPermission,
+                DefaultMemberPermissions = ((commandInfo.DefaultMemberPermissions ?? 0) | (commandInfo.Module.DefaultMemberPermissions ?? 0)).SanitizeGuildPermissions(),
+#pragma warning disable CS0618 // Type or member is obsolete
+                IsDMEnabled = commandInfo.IsEnabledInDm,
+#pragma warning restore CS0618 // Type or member is obsolete
+                IsNsfw = commandInfo.IsNsfw,
+                IntegrationTypes = commandInfo.IntegrationTypes is not null
+                    ? new HashSet<ApplicationIntegrationType>(commandInfo.IntegrationTypes)
+                    : null,
+                ContextTypes = commandInfo.ContextTypes is not null
+                    ? new HashSet<InteractionContextType>(commandInfo.ContextTypes)
+                    : null,
+            }
+            .WithNameLocalizations(localizationManager?.GetAllNames(commandPath, LocalizationTarget.Command) ?? ImmutableDictionary<string, string>.Empty)
+            .WithDescriptionLocalizations(localizationManager?.GetAllDescriptions(commandPath, LocalizationTarget.Command) ?? ImmutableDictionary<string, string>.Empty)
+            .Build();
+        }
+
         #endregion
 
         #region Modules
@@ -159,6 +187,7 @@ namespace Discord.Interactions
                 return;
 
             args.AddRange(moduleInfo.ContextCommands?.Select(x => x.ToApplicationCommandProps()));
+            args.AddRange(moduleInfo.EntryPointCommands?.Select(x => x.ToApplicationCommandProps()));
 
             if (!moduleInfo.IsSlashGroup)
             {
@@ -221,6 +250,7 @@ namespace Discord.Interactions
                 return Array.Empty<ApplicationCommandOptionProperties>();
 
             args.AddRange(moduleInfo.ContextCommands?.Select(x => x.ToApplicationCommandProps()));
+            args.AddRange(moduleInfo.EntryPointCommands?.Select(x => x.ToApplicationCommandProps()));
 
             var options = new List<ApplicationCommandOptionProperties>();
             options.AddRange(moduleInfo.SubModules?.SelectMany(x => x.ParseSubModule(args, ignoreDontRegister)));

@@ -22,6 +22,7 @@ namespace Discord.Interactions.Builders
                     .Any(x => x is SlashCommandAttribute
                                 or ComponentInteractionAttribute
                                 or ContextCommandAttribute
+                                or EntrypointCommandAttribute
                                 or AutocompleteCommandAttribute
                                 or ModalInteractionAttribute);
 
@@ -129,6 +130,7 @@ namespace Discord.Interactions.Builders
 
             var validSlashCommands = methods.Where(IsValidSlashCommandDefinition);
             var validContextCommands = methods.Where(IsValidContextCommandDefinition);
+            var validEntryPointCommands = methods.Where(IsValidEntryPointCommandDefinition);
             var validInteractions = methods.Where(IsValidComponentCommandDefinition);
             var validAutocompleteCommands = methods.Where(IsValidAutocompleteCommandDefinition);
             var validModalCommands = methods.Where(IsValidModalCommandDefinition);
@@ -141,6 +143,9 @@ namespace Discord.Interactions.Builders
 
             foreach (var method in validContextCommands)
                 builder.AddContextCommand(x => BuildContextCommand(x, createInstance, method, commandService, services));
+
+            foreach (var method in validEntryPointCommands)
+                builder.AddEntryPointCommand(x => BuildEntryPointCommand(x, createInstance, method, commandService));
 
             foreach (var method in validInteractions)
                 builder.AddComponentCommand(x => BuildComponentCommand(x, createInstance, method, commandService, services));
@@ -294,6 +299,56 @@ namespace Discord.Interactions.Builders
 
             foreach (var parameter in parameters)
                 builder.AddParameter(x => BuildParameter(x, parameter));
+
+            builder.Callback = CreateCallback(createInstance, methodInfo, commandService);
+        }
+
+        private static void BuildEntryPointCommand(EntrypointCommandBuilder builder, Func<IServiceProvider, IInteractionModuleBase> createInstance, MethodInfo methodInfo,
+            InteractionService commandService)
+        {
+            var attributes = methodInfo.GetCustomAttributes();
+
+            builder.MethodName = methodInfo.Name;
+
+            foreach (var attribute in attributes)
+            {
+                switch (attribute)
+                {
+                    case EntrypointCommandAttribute command:
+                        builder.Name = command.Name;
+                        builder.Description = command.Description;
+                        builder.HandlerType = command.HandlerType;
+                        builder.RunMode = command.RunMode;
+                        command.CheckMethodDefinition(methodInfo);
+                        break;
+#pragma warning disable CS0618 // Type or member is obsolete
+                    case DefaultPermissionAttribute defaultPermission:
+                        builder.DefaultPermission = defaultPermission.IsDefaultPermission;
+                        break;
+                    case EnabledInDmAttribute enabledInDm:
+                        builder.IsEnabledInDm = enabledInDm.IsEnabled;
+                        break;
+#pragma warning restore CS0618 // Type or member is obsolete
+                    case DefaultMemberPermissionsAttribute memberPermission:
+                        builder.DefaultMemberPermissions = memberPermission.Permissions;
+                        break;
+                    case PreconditionAttribute precondition:
+                        builder.WithPreconditions(precondition);
+                        break;
+                    case NsfwCommandAttribute nsfwCommand:
+                        builder.IsNsfw = nsfwCommand.IsNsfw;
+                        break;
+                    case CommandContextTypeAttribute contextType:
+                        builder.WithContextTypes(contextType.ContextTypes.ToArray());
+                        break;
+                    case IntegrationTypeAttribute integrationType:
+                        builder.WithIntegrationTypes(integrationType.IntegrationTypes.ToArray());
+                        break;
+                    default:
+                        builder.WithAttributes(attribute);
+                        break;
+                }
+            }
 
             builder.Callback = CreateCallback(createInstance, methodInfo, commandService);
         }
@@ -1000,9 +1055,17 @@ namespace Discord.Interactions.Builders
         private static bool IsValidContextCommandDefinition(MethodInfo methodInfo)
         {
             return methodInfo.IsDefined(typeof(ContextCommandAttribute)) &&
-                   (methodInfo.ReturnType == typeof(Task) || methodInfo.ReturnType == typeof(Task<RuntimeResult>)) &&
-                   !methodInfo.IsStatic &&
-                   !methodInfo.IsGenericMethod;
+                    (methodInfo.ReturnType == typeof(Task) || methodInfo.ReturnType == typeof(Task<RuntimeResult>)) &&
+                    !methodInfo.IsStatic &&
+                    !methodInfo.IsGenericMethod;
+        }
+
+        private static bool IsValidEntryPointCommandDefinition(MethodInfo methodInfo)
+        {
+            return methodInfo.IsDefined(typeof(EntrypointCommandAttribute)) &&
+                    (methodInfo.ReturnType == typeof(Task) || methodInfo.ReturnType == typeof(Task<RuntimeResult>)) &&
+                    !methodInfo.IsStatic &&
+                    !methodInfo.IsGenericMethod;
         }
 
         private static bool IsValidComponentCommandDefinition(MethodInfo methodInfo)
