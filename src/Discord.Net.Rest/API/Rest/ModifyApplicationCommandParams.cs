@@ -11,6 +11,9 @@ namespace Discord.API.Rest
         [JsonProperty("description")]
         public Optional<string> Description { get; set; }
 
+        [JsonProperty("handler")]
+        public Optional<EntrypointCommandHandlerType> Handler { get; set; }
+
         [JsonProperty("options")]
         public Optional<ApplicationCommandOption[]> Options { get; set; }
 

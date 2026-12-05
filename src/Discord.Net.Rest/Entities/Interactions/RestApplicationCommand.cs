@@ -19,6 +19,9 @@ namespace Discord.Rest
         public ApplicationCommandType Type { get; private set; }
 
         /// <inheritdoc/>
+        public EntrypointCommandHandlerType? Handler { get; private set; }
+
+        /// <inheritdoc/>
         public string Name { get; private set; }
 
         /// <inheritdoc/>
@@ -91,6 +94,7 @@ namespace Discord.Rest
         internal virtual void Update(Model model)
         {
             Type = model.Type;
+            Handler = model.Handler.IsSpecified ? model.Handler.Value : null;
             ApplicationId = model.ApplicationId;
             Name = model.Name;
             Description = model.Description;
