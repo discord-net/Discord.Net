@@ -423,5 +423,12 @@ namespace Discord
         /// </summary>
         /// <returns>A task that represents the asynchronous operation of responding to the interaction.</returns>
         Task RespondWithPremiumRequiredAsync(RequestOptions options = null);
+
+        /// <summary>
+        ///     Responds to a Primary Entry Point interaction by launching the Activity associated with the application.
+        /// </summary>
+        /// <param name="options">The request options for this <see langword="async"/> request.</param>
+        /// <returns>A task that represents the asynchronous response operation.</returns>
+        Task RespondWithActivityAsync(RequestOptions options = null);
     }
 }

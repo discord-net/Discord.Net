@@ -471,6 +471,10 @@ namespace Discord.WebSocket
         public Task RespondWithPremiumRequiredAsync(RequestOptions options = null)
             => InteractionHelper.RespondWithPremiumRequiredAsync(Discord, Id, Token, options);
 
+        /// <inheritdoc/>
+        public virtual Task RespondWithActivityAsync(RequestOptions options = null)
+            => throw new NotSupportedException("Only Primary Entry Point interactions can launch an Activity.");
+
         #endregion
 
         /// <summary>
