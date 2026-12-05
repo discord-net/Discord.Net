@@ -15,7 +15,7 @@ namespace Discord
         /// <summary>
         ///     Gets or sets how this command is handled.
         /// </summary>
-        public Optional<EntrypointCommandHandlerType> Handler { get; set; }
+        public Optional<EntrypointCommandHandlerType> HandlerType { get; set; }
 
         internal PrimaryEntryPointCommandProperties() { }
     }
