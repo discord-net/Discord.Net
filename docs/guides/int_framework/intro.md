@@ -57,6 +57,7 @@ Valid **Interaction Commands** must comply with the following requirements:
 |[Slash Command](#slash-commands)| `Task`/`Task<RuntimeResult>` | 25                  | any*                           | `[SlashCommand]`         |
 |[User Command](#user-commands)  | `Task`/`Task<RuntimeResult>` | 1                   | Implementations of `IUser`    | `[UserCommand]`          |
 |[Message Command](#message-commands)| `Task`/`Task<RuntimeResult>` | 1                   | Implementations of `IMessage` | `[MessageCommand]`       |
+|[Entry Point Command](#entry-point-commands)| `Task`/`Task<RuntimeResult>` | 0                   | -                            | `[EntrypointCommand]`    |
 |[Component Interaction Command](#component-interaction-commands)| `Task`/`Task<RuntimeResult>` | inf                 | `string` or `string[]`        | `[ComponentInteraction]` |
 |[Autocomplete Command](#autocomplete-commands)| `Task`/`Task<RuntimeResult>` | -             | -                   | `[AutocompleteCommand]`|
 
@@ -190,6 +191,23 @@ A valid Message Command must have the following structure:
 
 > [!WARNING]
 > Message commands can only have one parameter and its type must be an implementation of [IMessage].
+
+## Entry Point Commands
+
+Entry Point commands are the primary way to launch an Activity from Discord's App Launcher. They are global application commands and cannot be registered to a guild. Unlike context menu commands, Entry Point commands have a description and a handler type, and their handler method must not declare parameters.
+
+Use [EntrypointCommandAttribute] to define one. The `handlerType` selects whether Discord or your application handles launching the Activity. When the application handles it, call `RespondWithActivityAsync()` from the module to launch the Activity:
+
+```csharp
+public class ActivityModule : InteractionModuleBase<IInteractionContext>
+{
+    [EntrypointCommand("launch", "Start the activity", EntrypointCommandHandlerType.AppHandler)]
+    public Task LaunchAsync()
+        => RespondWithActivityAsync();
+}
+```
+
+For `EntrypointCommandHandlerType.DiscordLaunchActivity`, Discord handles launching the Activity automatically, so the handler does not need to call `RespondWithActivityAsync()`.
 
 ## Component Interaction Commands
 
