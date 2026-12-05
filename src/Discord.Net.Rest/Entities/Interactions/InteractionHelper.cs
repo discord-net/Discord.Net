@@ -96,7 +96,7 @@ namespace Discord.Rest
             {
                 Name = arg.Name.Value,
                 Type = arg.Type,
-                Handler = arg is PrimaryEntryPointCommandProperties primaryEntryPoint
+                HandlerType = arg is PrimaryEntryPointCommandProperties primaryEntryPoint
                     ? primaryEntryPoint.Handler
                     : Optional<EntrypointCommandHandlerType>.Unspecified,
                 DefaultPermission = arg.IsDefaultPermission.IsSpecified
@@ -147,7 +147,7 @@ namespace Discord.Rest
                 {
                     Name = arg.Name.Value,
                     Type = arg.Type,
-                    Handler = arg is PrimaryEntryPointCommandProperties primaryEntryPoint
+                    HandlerType = arg is PrimaryEntryPointCommandProperties primaryEntryPoint
                         ? primaryEntryPoint.Handler
                         : Optional<EntrypointCommandHandlerType>.Unspecified,
                     DefaultPermission = arg.IsDefaultPermission.IsSpecified

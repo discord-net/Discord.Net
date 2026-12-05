@@ -12,7 +12,7 @@ namespace Discord.API
         public ApplicationCommandType Type { get; set; } = ApplicationCommandType.Slash; // defaults to 1 which is slash.
 
         [JsonProperty("handler")]
-        public Optional<EntrypointCommandHandlerType> Handler { get; set; }
+        public Optional<EntrypointCommandHandlerType> HandlerType { get; set; }
 
         [JsonProperty("application_id")]
         public ulong ApplicationId { get; set; }

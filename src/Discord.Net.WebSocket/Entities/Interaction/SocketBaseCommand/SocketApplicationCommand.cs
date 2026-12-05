@@ -31,7 +31,7 @@ namespace Discord.WebSocket
         public ApplicationCommandType Type { get; private set; }
 
         /// <inheritdoc/>
-        public EntrypointCommandHandlerType? Handler { get; private set; }
+        public EntrypointCommandHandlerType? HandlerType { get; private set; }
 
         /// <inheritdoc/>
         public string Description { get; private set; }
@@ -127,7 +127,7 @@ namespace Discord.WebSocket
             Name = model.Name;
             IsDefaultPermission = model.DefaultPermissions.GetValueOrDefault(true);
             Type = model.Type;
-            Handler = model.Handler.IsSpecified ? model.Handler.Value : null;
+            HandlerType = model.HandlerType.IsSpecified ? model.HandlerType.Value : null;
 
             Options = model.Options.IsSpecified
                 ? model.Options.Value.Select(SocketApplicationCommandOption.Create).ToImmutableArray()
