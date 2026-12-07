@@ -1,4 +1,5 @@
 using Discord.API;
+using Newtonsoft.Json.Linq;
 
 using System;
 using System.Collections.Generic;
@@ -59,11 +60,16 @@ namespace Discord.Rest
         /// <inheritdoc />
         public bool? BoolValue { get; }
 
+        /// <inheritdoc />
+        public Color? ColorValue { get; }
+
         internal RestMessageComponentData(Model model, BaseDiscordClient discord, IGuild guild)
         {
             CustomId = model.CustomId;
             Type = model.ComponentType;
             Values = model.Values.GetValueOrDefault();
+            if (Type is ComponentType.ColorPicker && model.Value.IsSpecified && model.Value.Value?.Type is JTokenType.Integer)
+                ColorValue = new Color(model.Value.Value.ToObject<uint>());
 
             try 
             {
@@ -169,6 +175,9 @@ namespace Discord.Rest
             {
                 Value = radioGroup.Value.GetValueOrDefault(null);
             }
+
+            if (component is API.ColorPickerComponent colorPicker)
+                ColorValue = colorPicker.Value.GetValueOrDefault();
         }
     }
 }

@@ -77,6 +77,9 @@ namespace Discord.Net.Converters
                 case ComponentType.Checkbox:
                     messageComponent = new API.CheckboxComponent();
                     break;
+                case ComponentType.ColorPicker:
+                    messageComponent = new API.ColorPickerComponent();
+                    break;
                 default:
                     messageComponent = new API.UnknownComponent { RawType = typeProperty, RawJson = jsonObject.ToString() };
                     break;

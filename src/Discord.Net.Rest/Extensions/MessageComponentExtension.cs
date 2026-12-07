@@ -58,6 +58,9 @@ internal static class MessageComponentExtension
             case CheckboxComponent checkbox:
                 return new API.CheckboxComponent(checkbox);
 
+            case ColorPickerComponent colorPicker:
+                return new API.ColorPickerComponent(colorPicker);
+
             case UnknownComponent unknown:
                 return new API.UnknownComponent { RawType = unknown.RawType, RawJson = unknown.RawJson, Id = unknown.Id ?? Optional<int>.Unspecified };
         }
@@ -236,6 +239,15 @@ internal static class MessageComponentExtension
                 return  new CheckboxComponent(parsed.Id.ToNullable(),
                     parsed.CustomId,
                     parsed.DefaultState.ToNullable());
+            }
+
+            case ComponentType.ColorPicker:
+            {
+                var parsed = (API.ColorPickerComponent)component;
+                return new ColorPickerComponent(parsed.Id.ToNullable(),
+                    parsed.CustomId,
+                    parsed.IsRequired.ToNullable(),
+                    parsed.Default.GetValueOrDefault());
             }
 
             default:

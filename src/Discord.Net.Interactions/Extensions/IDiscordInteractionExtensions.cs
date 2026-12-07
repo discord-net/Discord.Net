@@ -145,6 +145,17 @@ namespace Discord.Interactions
                             builder.AddLabel(labelBuilder);
                         }
                         break;
+                    case ColorPickerComponentInfo colorPickerComponent:
+                        {
+                            var inputBuilder = new Discord.ColorPickerBuilder(colorPickerComponent.CustomId, colorPickerComponent.DefaultColor, colorPickerComponent.IsRequired, colorPickerComponent.Id);
+
+                            var instanceValue = modalInstance is not null ? colorPickerComponent.Getter(modalInstance) : colorPickerComponent.DefaultColor;
+                            await colorPickerComponent.TypeConverter.WriteAsync(inputBuilder, interaction, colorPickerComponent, instanceValue);
+
+                            var labelBuilder = new LabelBuilder(colorPickerComponent.Label, inputBuilder, colorPickerComponent.Description);
+                            builder.AddLabel(labelBuilder);
+                        }
+                        break;
                     case CheckboxGroupComponentInfo checkboxGroupComponent:
                     {
                         var inputBuilder = new CheckboxGroupBuilder(checkboxGroupComponent.CustomId,
