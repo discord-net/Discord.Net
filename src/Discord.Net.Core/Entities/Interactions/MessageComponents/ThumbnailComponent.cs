@@ -27,17 +27,23 @@ public class ThumbnailComponent : IMessageComponent
     public bool IsSpoiler { get; }
 
     /// <summary>
+    ///     Gets the size of the thumbnail component. <see langword="null"/> if not specified.
+    /// </summary>
+    public ThumbnailSize? Size { get; }
+
+    /// <summary>
     ///     Converts a <see cref="ThumbnailComponent"/> to a <see cref="ThumbnailBuilder"/>.
     /// </summary>
     public ThumbnailBuilder ToBuilder()
         => new(this);
 
-    internal ThumbnailComponent(int? id, UnfurledMediaItem media, string description, bool? isSpoiler)
+    internal ThumbnailComponent(int? id, UnfurledMediaItem media, string description, bool? isSpoiler, ThumbnailSize? size)
     {
         Id = id;
         Media = media;
         Description = description;
         IsSpoiler = isSpoiler ?? false;
+        Size = size;
     }
 
     /// <inheritdoc />
