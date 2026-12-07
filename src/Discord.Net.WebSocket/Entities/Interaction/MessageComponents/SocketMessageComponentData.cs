@@ -1,4 +1,5 @@
 using Discord.Rest;
+using Newtonsoft.Json.Linq;
 
 using System;
 using System.Collections.Generic;
@@ -58,11 +59,16 @@ namespace Discord.WebSocket
         /// <inheritdoc />
         public bool? BoolValue { get; }
 
+        /// <inheritdoc />
+        public Color? ColorValue { get; }
+
         internal SocketMessageComponentData(Model model, DiscordSocketClient discord, ClientState state, SocketGuild guild, API.User dmUser)
         {
             CustomId = model.CustomId;
             Type = model.ComponentType;
             Values = model.Values.GetValueOrDefault();
+            if (Type is ComponentType.ColorPicker && model.Value.IsSpecified && model.Value.Value?.Type is JTokenType.Integer)
+                ColorValue = new Color(model.Value.Value.ToObject<uint>());
 
             try 
             {
@@ -171,6 +177,9 @@ namespace Discord.WebSocket
             {
                 Value = radioGroup.Value.GetValueOrDefault(null);
             }
+
+            if (component is API.ColorPickerComponent colorPicker)
+                ColorValue = colorPicker.Value.GetValueOrDefault();
         }
     }
 }

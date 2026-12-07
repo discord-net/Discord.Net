@@ -104,5 +104,10 @@ namespace Discord
         ///     A checkbox.
         /// </summary>
         Checkbox = 23,
+
+        /// <summary>
+        ///     Color selection input.
+        /// </summary>
+        ColorPicker = 28,
     }
 }

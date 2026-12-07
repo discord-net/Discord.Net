@@ -246,6 +246,8 @@ namespace Discord.Interactions
 
             _modalInputTypeConverterMap = new TypeMap<ModalComponentTypeConverter, IComponentInteractionData>(this, new ConcurrentDictionary<Type, ModalComponentTypeConverter>
             {
+                [typeof(Color)] = new ColorPickerModalComponentConverter<Color>(),
+                [typeof(Color?)] = new ColorPickerModalComponentConverter<Color?>()
             }, new ConcurrentDictionary<Type, Type>
             {
                 [typeof(IConvertible)] = typeof(DefaultValueModalComponentConverter<>),
