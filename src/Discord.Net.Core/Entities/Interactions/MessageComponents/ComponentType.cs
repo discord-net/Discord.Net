@@ -104,5 +104,10 @@ namespace Discord
         ///     A checkbox.
         /// </summary>
         Checkbox = 23,
+
+        /// <summary>
+        ///     An expandable group of components.
+        /// </summary>
+        Collapsible = 24,
     }
 }

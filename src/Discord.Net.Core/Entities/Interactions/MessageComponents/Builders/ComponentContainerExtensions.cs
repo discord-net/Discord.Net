@@ -13,17 +13,37 @@ public static class ComponentContainerExtensions
     {
         var sum = 0;
         foreach (var component in container.Components)
-        {
-            sum++;
-
-            if (component is SectionBuilder { Accessory: not null })
-                sum++;
-
-            if (component is IComponentContainer childContainer)
-                sum += childContainer.ComponentCount();
-        }
+            sum += CountComponent(component);
 
         return sum;
+    }
+
+    private static int CountComponent(IMessageComponentBuilder component)
+    {
+        var count = 1;
+
+        if (component is SectionBuilder { Accessory: not null })
+            count++;
+
+        if (component is IComponentContainer childContainer)
+            count += childContainer.ComponentCount();
+
+        if (component is CollapsibleComponentBuilder collapsible)
+        {
+            foreach (var item in collapsible.Items)
+            {
+                if (item?.Components is null)
+                    continue;
+
+                foreach (var child in item.Components)
+                {
+                    if (child is not null)
+                        count += CountComponent(child);
+                }
+            }
+        }
+
+        return count;
     }
 
     /// <summary>
@@ -254,6 +274,33 @@ public static class ComponentContainerExtensions
         var comp = new FileComponentBuilder();
         options(comp);
         return container.WithFile(comp);
+    }
+
+    /// <summary>
+    ///     Adds a <see cref="CollapsibleComponentBuilder"/> to the container.
+    /// </summary>
+    /// <returns>
+    ///     The current container.
+    /// </returns>
+    public static BuilderT WithCollapsible<BuilderT>(this BuilderT container, CollapsibleComponentBuilder collapsible)
+        where BuilderT : class, IStaticComponentContainer
+    {
+        container.AddComponent(collapsible);
+        return container;
+    }
+
+    /// <summary>
+    ///     Adds a <see cref="CollapsibleComponentBuilder"/> to the container.
+    /// </summary>
+    /// <returns>
+    ///     The current container.
+    /// </returns>
+    public static BuilderT WithCollapsible<BuilderT>(this BuilderT container, Action<CollapsibleComponentBuilder> options)
+        where BuilderT : class, IStaticComponentContainer
+    {
+        var component = new CollapsibleComponentBuilder();
+        options(component);
+        return container.WithCollapsible(component);
     }
 
     /// <summary>
@@ -542,19 +589,48 @@ public static class ComponentContainerExtensions
 
         foreach (var component in container.Components)
         {
-            if (component.Id == id && component is ComponentT target)
-                return target;
+            var result = FindComponentById<ComponentT>(component, id);
+            if (result is not null)
+                return result;
+        }
 
-            if (component is SectionBuilder section
-                && section.Accessory.Id == id
-                && section.Accessory is ComponentT targetAccessory)
-                return targetAccessory;
+        return null;
+    }
 
-            if (component is IComponentContainer childContainer)
+    private static ComponentT FindComponentById<ComponentT>(IMessageComponentBuilder component, int id)
+        where ComponentT : class, IMessageComponentBuilder
+    {
+        if (component.Id == id && component is ComponentT target)
+            return target;
+
+        if (component is SectionBuilder { Accessory: { } accessory }
+            && accessory.Id == id
+            && accessory is ComponentT targetAccessory)
+            return targetAccessory;
+
+        if (component is IComponentContainer childContainer)
+        {
+            var childSearchResult = childContainer.FindComponentById<ComponentT>(id);
+            if (childSearchResult is not null)
+                return childSearchResult;
+        }
+
+        if (component is CollapsibleComponentBuilder collapsible)
+        {
+            foreach (var item in collapsible.Items)
             {
-                var childSearchResult = childContainer.FindComponentById<ComponentT>(id);
-                if (childSearchResult is not null)
-                    return childSearchResult;
+                if (item?.Components is null)
+                    continue;
+
+                foreach (var child in item.Components)
+                {
+                    if (child is null)
+                        continue;
+
+                    var result = FindComponentById<ComponentT>(child, id);
+                    if (result is not null)
+                        return result;
+                }
             }
         }
 
@@ -569,17 +645,36 @@ public static class ComponentContainerExtensions
     {
         var ids = new List<int>();
         foreach (var component in container.Components)
-        {
-            if (component.Id is not null)
-                ids.Add(component.Id.Value);
+            AddComponentIds(component, ids);
 
-            if (component is SectionBuilder { Accessory.Id: not null } section)
-                ids.Add(section.Accessory.Id.Value);
-
-            if (component is IComponentContainer childContainer)
-                ids.AddRange(childContainer.GetComponentIds());
-        }
         return ids;
+    }
+
+    private static void AddComponentIds(IMessageComponentBuilder component, List<int> ids)
+    {
+        if (component.Id is not null)
+            ids.Add(component.Id.Value);
+
+        if (component is SectionBuilder { Accessory.Id: not null } section)
+            ids.Add(section.Accessory.Id.Value);
+
+        if (component is IComponentContainer childContainer)
+            ids.AddRange(childContainer.GetComponentIds());
+
+        if (component is CollapsibleComponentBuilder collapsible)
+        {
+            foreach (var item in collapsible.Items)
+            {
+                if (item?.Components is null)
+                    continue;
+
+                foreach (var child in item.Components)
+                {
+                    if (child is not null)
+                        AddComponentIds(child, ids);
+                }
+            }
+        }
     }
 
     /// <summary>
