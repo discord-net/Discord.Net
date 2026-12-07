@@ -62,6 +62,9 @@ namespace Discord.Net.Converters
                 case ComponentType.Container:
                     messageComponent = new API.ContainerComponent();
                     break;
+                case ComponentType.Collapsible:
+                    messageComponent = new API.CollapsibleComponent();
+                    break;
                 case ComponentType.Label:
                     messageComponent = new API.LabelComponent();
                     break;

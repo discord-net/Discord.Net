@@ -19,7 +19,8 @@ public class ComponentBuilderV2 : IStaticComponentContainer
         ComponentType.Separator,
         ComponentType.Container,
         ComponentType.File,
-        ComponentType.TextDisplay
+        ComponentType.TextDisplay,
+        ComponentType.Collapsible,
     ];
 
     /// <summary>

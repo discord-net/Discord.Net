@@ -43,6 +43,9 @@ internal static class MessageComponentExtension
             case ContainerComponent container:
                 return new API.ContainerComponent(container);
 
+            case CollapsibleComponent collapsible:
+                return new API.CollapsibleComponent(collapsible);
+
             case LabelComponent label:
                 return new API.LabelComponent(label);
 
@@ -190,6 +193,17 @@ internal static class MessageComponentExtension
                 return new ContainerComponent(parsed.Components.Select(x => x.ToEntity()).ToImmutableArray(),
                     parsed.AccentColor.GetValueOrDefault(null),
                     parsed.IsSpoiler.ToNullable(),
+                    parsed.Id.ToNullable());
+            }
+
+            case ComponentType.Collapsible:
+            {
+                var parsed = (API.CollapsibleComponent)component;
+                return new CollapsibleComponent(parsed.Items.Select(item => new CollapsibleItem(
+                    item.Label,
+                    item.Description.GetValueOrDefault(null),
+                    item.IsExpanded.ToNullable(),
+                    item.Components.Select(x => x.ToEntity()).ToImmutableArray())).ToImmutableArray(),
                     parsed.Id.ToNullable());
             }
 
