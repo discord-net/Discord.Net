@@ -164,7 +164,7 @@ namespace Discord
                 throw new ArgumentOutOfRangeException(nameof(poll.Answers), "Poll answers must be between 1 and 10.");
             if (poll.Answers.Any(x => x.Text.Length > DiscordConfig.MaxPollAnswerTextLength))
                 throw new ArgumentOutOfRangeException(nameof(poll.Answers), $"Poll answer text must be less than or equal to {DiscordConfig.MaxPollAnswerTextLength} characters.");
-            if (poll.Answers.All(x => string.IsNullOrWhiteSpace(x.Text) && x.Emoji is null))
+            if (poll.Answers.Any(x => string.IsNullOrWhiteSpace(x.Text) && x.Emoji is null))
                 throw new ArgumentException("Poll answers must have at least one of text or emoji.", nameof(poll.Answers));
             if (poll.Question is null)
                 throw new ArgumentNullException(nameof(poll.Question), "Poll question must not be null.");
