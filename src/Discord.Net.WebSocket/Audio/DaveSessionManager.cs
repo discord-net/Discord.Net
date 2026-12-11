@@ -98,6 +98,12 @@ internal sealed class DaveSessionManager : IDisposable
 
     public async Task OnBinaryMessageAsync(ReadOnlyMemory<byte> message)
     {
+        if (message.Length < 3)
+        {
+            await _logger.WarningAsync($"Binary message too short: {message.Length} bytes");
+            return;
+        }
+
         var span = message.Span;
 
         var seq = BinaryPrimitives.ReadUInt16BigEndian(span[..2]);
@@ -105,6 +111,12 @@ internal sealed class DaveSessionManager : IDisposable
         var data = message[3..];
 
         await _logger.DebugAsync($"Received Binary {opCode} | {data.Length} bytes, sequence #{seq}");
+
+        if (opCode is (VoiceOpCode.DaveAnnounceCommitTransaction or VoiceOpCode.DaveMLSWelcome) && data.Length < 2)
+        {
+            await _logger.WarningAsync($"Binary {opCode} has no transition id");
+            return;
+        }
 
         switch (opCode)
         {
@@ -116,13 +128,13 @@ internal sealed class DaveSessionManager : IDisposable
                 break;
             case VoiceOpCode.DaveAnnounceCommitTransaction:
                 await OnDaveMLSAnnounceCommitTransactionAsync(
-                    BitConverter.ToUInt16(data[..2].Span),
+                    ReadTransitionId(data.Span),
                     data[2..]
                 );
                 break;
             case VoiceOpCode.DaveMLSWelcome:
                 await OnMLSWelcomeAsync(
-                    BitConverter.ToUInt16(data[..2].Span),
+                    ReadTransitionId(data.Span),
                     data[2..]
                 );
                 break;
@@ -133,6 +145,13 @@ internal sealed class DaveSessionManager : IDisposable
                 return;
         }
     }
+
+    /// <summary>
+    ///     Reads the transition id that starts the payload of binary opcodes 29 and 30. Like the sequence number, it is a
+    ///     big-endian uint16, so <see cref="BitConverter"/> (machine byte order) would byte-swap it on little-endian hosts.
+    /// </summary>
+    internal static ushort ReadTransitionId(ReadOnlySpan<byte> data)
+        => BinaryPrimitives.ReadUInt16BigEndian(data[..2]);
 
     private async ValueTask OnMLSWelcomeAsync(
         ushort transitionId,
