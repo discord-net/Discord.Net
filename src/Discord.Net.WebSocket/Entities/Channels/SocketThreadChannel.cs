@@ -29,17 +29,19 @@ namespace Discord.WebSocket
         {
             get
             {
-                lock (_ownerLock)
+                lock (_membersLock)
                 {
                     var user = GetUser(_ownerId);
 
-                    if (user == null)
+                    if (user is null)
                     {
                         var guildMember = Guild.GetUser(_ownerId);
-                        if (guildMember == null)
+                        if (guildMember is null)
                             return null;
 
                         user = SocketThreadUser.Create(Guild, this, guildMember);
+                        if (!_isDetached)
+                            user.GlobalUser.AddRef();
                         _members[user.Id] = user;
                         return user;
                     }
@@ -110,13 +112,14 @@ namespace Discord.WebSocket
         private string DebuggerDisplay => $"{Name} ({Id}, Thread)";
 
         private bool _usersDownloaded;
+        private bool _isDetached;
 
 #if NET9_0_OR_GREATER
         private readonly Lock _downloadLock = new();
-        private readonly Lock _ownerLock = new();
+        private readonly Lock _membersLock = new();
 #else
         private readonly object _downloadLock = new();
-        private readonly object _ownerLock = new();
+        private readonly object _membersLock = new();
 #endif
 
         private ulong _ownerId;
@@ -169,26 +172,58 @@ namespace Discord.WebSocket
         {
             List<SocketThreadUser> threadUsers = new();
 
-            foreach (var userId in users)
+            lock (_membersLock)
             {
-                if (_members.TryRemove(userId, out var user))
-                    threadUsers.Add(user);
+                foreach (var userId in users)
+                {
+                    if (_members.TryRemove(userId, out var user))
+                    {
+                        if (!_isDetached)
+                            user.GlobalUser?.RemoveRef(Discord);
+                        threadUsers.Add(user);
+                    }
+                }
             }
 
             return threadUsers.ToImmutableArray();
         }
 
+        internal void ReleaseUserReferences()
+        {
+            lock (_membersLock)
+            {
+                if (_isDetached)
+                    return;
+
+                _isDetached = true;
+                foreach (var member in _members.Values)
+                    member.GlobalUser?.RemoveRef(Discord);
+            }
+        }
+
         internal SocketThreadUser AddOrUpdateThreadMember(ThreadMember model, SocketGuildUser guildMember = null)
         {
-            if (_members.TryGetValue(model.UserId.Value, out SocketThreadUser member))
-                member.Update(model);
-            else
+            lock (_membersLock)
             {
-                member = SocketThreadUser.Create(Guild, this, model, guildMember ?? Guild.GetUser(model.UserId.GetValueOrDefault(0)));
-                member.GlobalUser?.AddRef();
-                _members[member.Id] = member;
+                if (_members.TryGetValue(model.UserId.Value, out SocketThreadUser member))
+                {
+                    var previousUser = member.GlobalUser;
+                    member.Update(model);
+                    if (!_isDetached && previousUser != member.GlobalUser)
+                    {
+                        member.GlobalUser?.AddRef();
+                        previousUser?.RemoveRef(Discord);
+                    }
+                }
+                else
+                {
+                    member = SocketThreadUser.Create(Guild, this, model, guildMember ?? Guild.GetUser(model.UserId.GetValueOrDefault(0)));
+                    if (!_isDetached)
+                        member.GlobalUser?.AddRef();
+                    _members[member.Id] = member;
+                }
+                return member;
             }
-            return member;
         }
 
         /// <inheritdoc cref="SocketGuildChannel.GetUser"/>

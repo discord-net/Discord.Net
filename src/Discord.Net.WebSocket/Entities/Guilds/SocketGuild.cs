@@ -452,6 +452,9 @@ namespace Discord.WebSocket
 
             Update(state, model as Model);
 
+            if (_channels is not null)
+                PurgeChannelCache(state);
+
             var channels = new ConcurrentDictionary<ulong, SocketGuildChannel>(ConcurrentHashSet.DefaultConcurrencyLevel, (int)(model.Channels.Length * 1.05));
             {
                 for (int i = 0; i < model.Channels.Length; i++)
@@ -487,7 +490,13 @@ namespace Discord.WebSocket
                         member.Update(state, model.Presences[i], true);
                 }
             }
+            var previousMembers = _members;
             _members = members;
+            if (previousMembers != null)
+            {
+                foreach (var member in previousMembers.Values)
+                    member.GlobalUser.RemoveRef(Discord);
+            }
             MemberCount = model.MemberCount;
 
             var voiceStates = new ConcurrentDictionary<ulong, SocketVoiceState>(ConcurrentHashSet.DefaultConcurrencyLevel, (int)(model.VoiceStates.Length * 1.05));
@@ -1270,6 +1279,8 @@ namespace Discord.WebSocket
             if (_members.TryRemove(id, out SocketGuildUser member))
             {
                 DownloadedMemberCount--;
+                foreach (var thread in ThreadChannels)
+                    thread.RemoveUsers([id]);
                 member.GlobalUser.RemoveRef(Discord);
                 return member;
             }
@@ -1288,10 +1299,23 @@ namespace Discord.WebSocket
         {
             var membersToPurge = Users.Where(x => predicate.Invoke(x) && x?.Id != Discord.CurrentUser.Id);
             var membersToKeep = Users.Where(x => !predicate.Invoke(x) || x?.Id == Discord.CurrentUser.Id);
+            var removedIds = new List<ulong>();
 
             foreach (var member in membersToPurge)
+            {
                 if (_members.TryRemove(member.Id, out _))
+                {
+                    removedIds.Add(member.Id);
                     member.GlobalUser.RemoveRef(Discord);
+                }
+            }
+
+            if (removedIds.Count != 0)
+            {
+                var ids = removedIds.ToArray();
+                foreach (var thread in ThreadChannels)
+                    thread.RemoveUsers(ids);
+            }
 
             foreach (var member in membersToKeep)
                 _members.TryAdd(member.Id, member);

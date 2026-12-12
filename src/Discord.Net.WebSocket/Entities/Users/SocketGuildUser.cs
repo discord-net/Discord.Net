@@ -226,10 +226,7 @@ namespace Discord.WebSocket
 
         internal override void Update(PresenceModel model)
         {
-            Presence ??= new SocketPresence();
-
-            Presence.Update(model);
-            GlobalUser.Update(model);
+            Presence = GlobalUser.UpdatePresence(model);
         }
 
         private void UpdateRoles(ulong[] roleIds)
