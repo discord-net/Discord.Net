@@ -693,6 +693,9 @@ namespace Discord.Interactions.Builders
                         case ComponentType.Checkbox:
                             builder.AddCheckboxComponent(x => BuildCheckboxComponent(x, prop, prop.GetValue(instance)));
                             break;
+                        case ComponentType.ColorPicker:
+                            builder.AddColorPickerComponent(x => BuildColorPickerComponent(x, prop, prop.GetValue(instance)));
+                            break;
                         case ComponentType.CheckboxGroup:
                             builder.AddCheckboxGroupComponent(x => BuildCheckboxGroupComponent(x, prop, prop.GetValue(instance)));
                             break;
@@ -905,6 +908,40 @@ namespace Discord.Interactions.Builders
                         builder.ComponentType = textDisplay.ComponentType;
                         builder.Content = textDisplay.Content;
                         builder.Id = textDisplay.Id;
+                        break;
+                    default:
+                        builder.WithAttributes(attribute);
+                        break;
+                }
+            }
+        }
+
+        private static void BuildColorPickerComponent(ColorPickerComponentBuilder builder, PropertyInfo propertyInfo, object defaultValue)
+        {
+            EnsurePubliclySettable(propertyInfo);
+
+            var attributes = propertyInfo.GetCustomAttributes();
+
+            builder.Label = propertyInfo.Name;
+            builder.DefaultValue = defaultValue;
+            builder.WithType(propertyInfo.PropertyType);
+            builder.PropertyInfo = propertyInfo;
+
+            foreach (var attribute in attributes)
+            {
+                switch (attribute)
+                {
+                    case ColorPickerAttribute colorPickerInput:
+                        builder.CustomId = colorPickerInput.CustomId;
+                        builder.ComponentType = colorPickerInput.ComponentType;
+                        builder.Id = colorPickerInput.Id;
+                        break;
+                    case RequiredInputAttribute requiredInput:
+                        builder.IsRequired = requiredInput.IsRequired;
+                        break;
+                    case InputLabelAttribute inputLabel:
+                        builder.Label = inputLabel.Label;
+                        builder.Description = inputLabel.Description;
                         break;
                     default:
                         builder.WithAttributes(attribute);

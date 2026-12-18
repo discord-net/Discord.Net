@@ -86,6 +86,8 @@ namespace Discord.Interactions
 
         public IReadOnlyCollection<CheckboxComponentInfo> CheckboxComponents { get; }
 
+        public IReadOnlyCollection<ColorPickerComponentInfo> ColorPickerComponents { get; }
+
         public IReadOnlyCollection<CheckboxGroupComponentInfo> CheckboxGroupComponents { get; }
 
         public IReadOnlyCollection<RadioGroupComponentInfo> RadioGroupComponents { get; }
@@ -105,6 +107,7 @@ namespace Discord.Interactions
                 Builders.FileUploadComponentBuilder fileUploadComponent => fileUploadComponent.Build(this),
                 Builders.TextDisplayComponentBuilder textDisplayComponent => textDisplayComponent.Build(this),
                 Builders.CheckboxComponentBuilder checkboxComponent => checkboxComponent.Build(this),
+                Builders.ColorPickerComponentBuilder colorPickerComponent => colorPickerComponent.Build(this),
                 Builders.CheckboxGroupComponentBuilder checkboxGroupComponent => checkboxGroupComponent.Build(this),
                 Builders.RadioGroupComponentBuilder radioGroupComponent => radioGroupComponent.Build(this),
                 _ => throw new InvalidOperationException($"{x.GetType().FullName} isn't a supported modal input component builder type.")
@@ -121,6 +124,7 @@ namespace Discord.Interactions
             FileUploadComponents = Components.OfType<FileUploadComponentInfo>().ToImmutableArray();
             TextDisplayComponents = Components.OfType<TextDisplayComponentInfo>().ToImmutableArray();
             CheckboxComponents = Components.OfType<CheckboxComponentInfo>().ToImmutableArray();
+            ColorPickerComponents = Components.OfType<ColorPickerComponentInfo>().ToImmutableArray();
             CheckboxGroupComponents = Components.OfType<CheckboxGroupComponentInfo>().ToImmutableArray();
             RadioGroupComponents = Components.OfType<RadioGroupComponentInfo>().ToImmutableArray();
 

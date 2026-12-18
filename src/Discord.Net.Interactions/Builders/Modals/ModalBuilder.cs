@@ -185,6 +185,21 @@ namespace Discord.Interactions.Builders
         }
 
         /// <summary>
+        ///     Adds a color picker component to <see cref="Components"/>.
+        /// </summary>
+        /// <param name="configure">Color picker component builder factory.</param>
+        /// <returns>
+        ///     The builder instance.
+        /// </returns>
+        public ModalBuilder AddColorPickerComponent(Action<ColorPickerComponentBuilder> configure)
+        {
+            var builder = new ColorPickerComponentBuilder(this);
+            configure(builder);
+            _components.Add(builder);
+            return this;
+        }
+
+        /// <summary>
         ///     Adds a checkbox component to <see cref="Components"/>.
         /// </summary>
         /// <param name="configure">Checkbox component builder factory.</param>

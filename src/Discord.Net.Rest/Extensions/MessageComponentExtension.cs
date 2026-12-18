@@ -61,6 +61,9 @@ internal static class MessageComponentExtension
             case CheckboxComponent checkbox:
                 return new API.CheckboxComponent(checkbox);
 
+            case ColorPickerComponent colorPicker:
+                return new API.ColorPickerComponent(colorPicker);
+            
             case OverflowMenuComponent overflowMenu:
                 return new API.OverflowMenuComponent(overflowMenu);
 
@@ -259,6 +262,15 @@ internal static class MessageComponentExtension
                     parsed.DefaultState.ToNullable());
             }
 
+            case ComponentType.ColorPicker:
+            {
+                var parsed = (API.ColorPickerComponent)component;
+                return new ColorPickerComponent(parsed.Id.ToNullable(),
+                    parsed.CustomId,
+                    parsed.IsRequired.ToNullable(),
+                    parsed.Default.GetValueOrDefault());
+            }
+            
             case ComponentType.OverflowMenu:
             {
                 var parsed = (API.OverflowMenuComponent)component;

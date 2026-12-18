@@ -20,7 +20,8 @@ public class LabelBuilder : IMessageComponentBuilder
         ComponentType.FileUpload,
         ComponentType.RadioGroup,
         ComponentType.CheckboxGroup,
-        ComponentType.Checkbox
+        ComponentType.Checkbox,
+        ComponentType.ColorPicker,
     ];
 
     /// <summary>

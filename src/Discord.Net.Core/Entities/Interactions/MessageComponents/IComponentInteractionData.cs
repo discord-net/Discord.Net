@@ -52,5 +52,10 @@ namespace Discord
         ///     Gets the value of a <see cref="ComponentType.Checkbox"/> interaction response. <see langword="null"/> if component type is different.
         /// </summary>
         public bool? BoolValue { get; }
+
+        /// <summary>
+        ///     Gets the value of a <see cref="ComponentType.ColorPicker"/> interaction response. <see langword="null"/> if no color is selected or the component type is different.
+        /// </summary>
+        public Color? ColorValue { get; }
     }
 }

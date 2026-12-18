@@ -119,5 +119,10 @@ namespace Discord
         ///     An action item inside an <see cref="OverflowMenu"/>.
         /// </summary>
         MenuActionItem = 26,
+        
+        /// <summary>
+        ///     Color selection input.
+        /// </summary>
+        ColorPicker = 28,
     }
 }

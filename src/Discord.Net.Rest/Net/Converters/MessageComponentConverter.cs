@@ -80,6 +80,9 @@ namespace Discord.Net.Converters
                 case ComponentType.Checkbox:
                     messageComponent = new API.CheckboxComponent();
                     break;
+                case ComponentType.ColorPicker:
+                    messageComponent = new API.ColorPickerComponent();
+                    break;
                 case ComponentType.OverflowMenu:
                     messageComponent = new API.OverflowMenuComponent();
                     break;
