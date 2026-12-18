@@ -160,7 +160,8 @@ internal static class MessageComponentExtension
                 return new ThumbnailComponent(parsed.Id.ToNullable(),
                     parsed.Media.ToEntity(),
                     parsed.Description.GetValueOrDefault(null),
-                    parsed.IsSpoiler.ToNullable());
+                    parsed.IsSpoiler.ToNullable(),
+                    parsed.Size.ToNullable());
             }
 
             case ComponentType.MediaGallery:
