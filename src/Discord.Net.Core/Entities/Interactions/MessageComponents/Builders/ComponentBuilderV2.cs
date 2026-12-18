@@ -20,6 +20,7 @@ public class ComponentBuilderV2 : IStaticComponentContainer
         ComponentType.Container,
         ComponentType.File,
         ComponentType.TextDisplay,
+        ComponentType.Collapsible,
     ];
 
     /// <summary>

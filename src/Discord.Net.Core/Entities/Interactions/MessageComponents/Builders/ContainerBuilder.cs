@@ -20,6 +20,7 @@ public class ContainerBuilder : IMessageComponentBuilder, IStaticComponentContai
         ComponentType.File,
         ComponentType.SelectMenu,
         ComponentType.TextDisplay,
+        ComponentType.Collapsible,
     ];
 
     /// <inheritdoc />
