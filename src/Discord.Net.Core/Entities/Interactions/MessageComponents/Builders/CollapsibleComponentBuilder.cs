@@ -17,7 +17,7 @@ public class CollapsibleComponentBuilder : IMessageComponentBuilder
     /// <summary>
     ///     Gets the component types supported inside a collapsible item.
     /// </summary>
-    public ImmutableArray<ComponentType> SupportedComponentTypes { get; } =
+    public static ImmutableArray<ComponentType> SupportedComponentTypes { get; } =
     [
         ComponentType.ActionRow,
         ComponentType.Section,
