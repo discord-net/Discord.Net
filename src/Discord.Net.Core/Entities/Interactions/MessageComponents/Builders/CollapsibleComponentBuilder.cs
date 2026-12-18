@@ -24,7 +24,7 @@ public class CollapsibleComponentBuilder : IMessageComponentBuilder
         ComponentType.TextDisplay,
         ComponentType.MediaGallery,
         ComponentType.File,
-        ComponentType.Separator
+        ComponentType.Separator,
     ];
 
     /// <inheritdoc/>
