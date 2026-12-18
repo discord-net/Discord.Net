@@ -109,5 +109,14 @@ namespace Discord
         ///     An expandable group of components.
         /// </summary>
         Collapsible = 24,
+        
+        ///     A component that allows users to select from an overflow menu.
+        /// </summary>
+        OverflowMenu = 25,
+
+        /// <summary>
+        ///     An action item inside an <see cref="OverflowMenu"/>.
+        /// </summary>
+        MenuActionItem = 26,
     }
 }
