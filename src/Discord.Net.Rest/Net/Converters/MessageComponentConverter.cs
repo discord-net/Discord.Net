@@ -62,6 +62,9 @@ namespace Discord.Net.Converters
                 case ComponentType.Container:
                     messageComponent = new API.ContainerComponent();
                     break;
+                case ComponentType.Collapsible:
+                    messageComponent = new API.CollapsibleComponent();
+                    break;
                 case ComponentType.Label:
                     messageComponent = new API.LabelComponent();
                     break;
@@ -79,6 +82,12 @@ namespace Discord.Net.Converters
                     break;
                 case ComponentType.ColorPicker:
                     messageComponent = new API.ColorPickerComponent();
+                    break;
+                case ComponentType.OverflowMenu:
+                    messageComponent = new API.OverflowMenuComponent();
+                    break;
+                case ComponentType.MenuActionItem:
+                    messageComponent = new API.MenuActionItemComponent();
                     break;
                 default:
                     messageComponent = new API.UnknownComponent { RawType = typeProperty, RawJson = jsonObject.ToString() };

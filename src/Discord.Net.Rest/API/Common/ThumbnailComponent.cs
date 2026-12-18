@@ -20,6 +20,9 @@ internal class ThumbnailComponent : IMessageComponent
     [JsonProperty("spoiler")]
     public Optional<bool> IsSpoiler { get; set; }
 
+    [JsonProperty("size")]
+    public Optional<ThumbnailSize> Size { get; set; }
+
     public ThumbnailComponent() { }
 
     public ThumbnailComponent(Discord.ThumbnailComponent component)
@@ -29,6 +32,7 @@ internal class ThumbnailComponent : IMessageComponent
         Media = component.Media.ToModel();
         Description = component.Description;
         IsSpoiler = component.IsSpoiler;
+        Size = component.Size ?? Optional<ThumbnailSize>.Unspecified;
     }
 
     int? IMessageComponent.Id => Id.ToNullable();

@@ -106,6 +106,21 @@ namespace Discord
         Checkbox = 23,
 
         /// <summary>
+        ///     An expandable group of components.
+        /// </summary>
+        Collapsible = 24,
+        
+        /// <summary>
+        ///     A component that allows users to select from an overflow menu.
+        /// </summary>
+        OverflowMenu = 25,
+
+        /// <summary>
+        ///     An action item inside an <see cref="OverflowMenu"/>.
+        /// </summary>
+        MenuActionItem = 26,
+        
+        /// <summary>
         ///     Color selection input.
         /// </summary>
         ColorPicker = 28,

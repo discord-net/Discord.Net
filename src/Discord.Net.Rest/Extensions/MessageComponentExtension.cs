@@ -43,6 +43,9 @@ internal static class MessageComponentExtension
             case ContainerComponent container:
                 return new API.ContainerComponent(container);
 
+            case CollapsibleComponent collapsible:
+                return new API.CollapsibleComponent(collapsible);
+
             case LabelComponent label:
                 return new API.LabelComponent(label);
 
@@ -60,6 +63,12 @@ internal static class MessageComponentExtension
 
             case ColorPickerComponent colorPicker:
                 return new API.ColorPickerComponent(colorPicker);
+            
+            case OverflowMenuComponent overflowMenu:
+                return new API.OverflowMenuComponent(overflowMenu);
+
+            case MenuActionItemComponent menuActionItem:
+                return new API.MenuActionItemComponent(menuActionItem);
 
             case UnknownComponent unknown:
                 return new API.UnknownComponent { RawType = unknown.RawType, RawJson = unknown.RawJson, Id = unknown.Id ?? Optional<int>.Unspecified };
@@ -163,7 +172,8 @@ internal static class MessageComponentExtension
                 return new ThumbnailComponent(parsed.Id.ToNullable(),
                     parsed.Media.ToEntity(),
                     parsed.Description.GetValueOrDefault(null),
-                    parsed.IsSpoiler.ToNullable());
+                    parsed.IsSpoiler.ToNullable(),
+                    parsed.Size.ToNullable());
             }
 
             case ComponentType.MediaGallery:
@@ -193,6 +203,17 @@ internal static class MessageComponentExtension
                 return new ContainerComponent(parsed.Components.Select(x => x.ToEntity()).ToImmutableArray(),
                     parsed.AccentColor.GetValueOrDefault(null),
                     parsed.IsSpoiler.ToNullable(),
+                    parsed.Id.ToNullable());
+            }
+
+            case ComponentType.Collapsible:
+            {
+                var parsed = (API.CollapsibleComponent)component;
+                return new CollapsibleComponent(parsed.Items.Select(item => new CollapsibleItem(
+                    item.Label,
+                    item.Description.GetValueOrDefault(null),
+                    item.IsExpanded.ToNullable(),
+                    item.Components.Select(x => x.ToEntity()).ToImmutableArray())).ToImmutableArray(),
                     parsed.Id.ToNullable());
             }
 
@@ -248,6 +269,36 @@ internal static class MessageComponentExtension
                     parsed.CustomId,
                     parsed.IsRequired.ToNullable(),
                     parsed.Default.GetValueOrDefault());
+            }
+            
+            case ComponentType.OverflowMenu:
+            {
+                var parsed = (API.OverflowMenuComponent)component;
+                return new OverflowMenuComponent(
+                    parsed.Id.ToNullable(),
+                    parsed.Groups?
+                        .Select(x => new OverflowMenuGroup(
+                            x.Label.GetValueOrDefault(null),
+                            x.Components?.Select(y => (MenuActionItemComponent)y.ToEntity()).ToImmutableArray()))
+                        .ToImmutableArray());
+            }
+
+            case ComponentType.MenuActionItem:
+            {
+                var parsed = (API.MenuActionItemComponent)component;
+                return new MenuActionItemComponent(
+                    parsed.Id.ToNullable(),
+                    parsed.CustomId.GetValueOrDefault(),
+                    parsed.Label,
+                    parsed.Style,
+                    parsed.Description.GetValueOrDefault(null),
+                    parsed.Url.GetValueOrDefault(null),
+                    parsed.Emoji.IsSpecified
+                        ? parsed.Emoji.Value.Id.HasValue
+                            ? new Emote(parsed.Emoji.Value.Id.Value, parsed.Emoji.Value.Name, parsed.Emoji.Value.Animated.GetValueOrDefault())
+                            : new Emoji(parsed.Emoji.Value.Name)
+                        : null,
+                    parsed.IsDisabled.GetValueOrDefault(false));
             }
 
             default:
