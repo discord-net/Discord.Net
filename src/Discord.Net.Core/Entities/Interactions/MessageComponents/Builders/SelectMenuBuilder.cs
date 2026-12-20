@@ -80,12 +80,13 @@ public class SelectMenuBuilder : IInteractableComponentBuilder
     /// <summary>
     ///     Gets or sets the minimum values of the current select menu.
     /// </summary>
-    /// <exception cref="ArgumentException" accessor="set"><see cref="MinValues"/> exceeds <see cref="MaxValuesCount"/>.</exception>
+    /// <exception cref="ArgumentException" accessor="set"><see cref="MinValues"/> exceeds <see cref="MaxValuesCount"/> or is negative.</exception>
     public int MinValues
     {
         get => _minValues;
         set
         {
+            Preconditions.AtLeast(value, 0, nameof(MinValues));
             Preconditions.AtMost(value, MaxValuesCount, nameof(MinValues));
             _minValues = value;
         }
@@ -94,12 +95,13 @@ public class SelectMenuBuilder : IInteractableComponentBuilder
     /// <summary>
     ///     Gets or sets the maximum values of the current select menu.
     /// </summary>
-    /// <exception cref="ArgumentException" accessor="set"><see cref="MaxValues"/> exceeds <see cref="MaxValuesCount"/>.</exception>
+    /// <exception cref="ArgumentException" accessor="set"><see cref="MaxValues"/> exceeds <see cref="MaxValuesCount"/> or is negative.</exception>
     public int MaxValues
     {
         get => _maxValues;
         set
         {
+            Preconditions.AtLeast(value, 0, nameof(MaxValues));
             Preconditions.AtMost(value, MaxValuesCount, nameof(MaxValues));
             _maxValues = value;
         }
