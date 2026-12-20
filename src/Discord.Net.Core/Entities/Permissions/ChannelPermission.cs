@@ -13,6 +13,11 @@ namespace Discord
         CreateInstantInvite = 1L << 0,
 
         /// <summary>
+        ///     Allows all permissions and bypasses channel permission overwrites.
+        /// </summary>
+        Administrator = 1L << 3,
+
+        /// <summary>
         ///     Allows management and editing of channels.
         /// </summary>
         ManageChannels = 1L << 4,
