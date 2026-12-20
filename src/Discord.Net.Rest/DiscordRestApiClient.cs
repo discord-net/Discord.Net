@@ -3072,12 +3072,12 @@ namespace Discord.API
 
             if (args.ExcludeEnded.IsSpecified)
             {
-                query += $"&exclude_ended={args.ExcludeEnded.Value}";
+                query += $"&exclude_ended={(args.ExcludeEnded.Value ? "true" : "false")}";
             }
 
             if (args.ExcludeDeleted.IsSpecified)
             {
-                query += $"&exclude_deleted={args.ExcludeDeleted.Value}";
+                query += $"&exclude_deleted={(args.ExcludeDeleted.Value ? "true" : "false")}";
             }
 
             return SendAsync<Entitlement[]>("GET", () => $"applications/{CurrentApplicationId}/entitlements{query}", new BucketIds(), options: options);
