@@ -123,7 +123,7 @@ namespace Discord.Rest
                 PublicFlags = model.PublicFlags.Value;
             if (model.GlobalName.IsSpecified)
                 GlobalName = model.GlobalName.Value;
-            if (model.AvatarDecoration is { IsSpecified: true, Value: not null })
+            if (model.AvatarDecoration.IsSpecified)
             {
                 AvatarDecorationHash = model.AvatarDecoration.Value?.Asset;
                 AvatarDecorationSkuId = model.AvatarDecoration.Value?.SkuId;
