@@ -48,7 +48,7 @@ internal class Attachment
     public Optional<string> Title { get; set; }
 
     [JsonProperty("clip_created_at")]
-    public Optional<DateTimeOffset> ClipCreatedAt { get; set; }
+    public Optional<DateTimeOffset?> ClipCreatedAt { get; set; }
 
     [JsonProperty("clip_participants")]
     public Optional<User[]> ClipParticipants { get; set; }
