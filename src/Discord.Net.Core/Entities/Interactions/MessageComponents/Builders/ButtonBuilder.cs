@@ -18,6 +18,11 @@ public class ButtonBuilder : IInteractableComponentBuilder
     public const int MaxButtonLabelLength = 80;
 
     /// <summary>
+    ///     The max length of a <see cref="ButtonComponent.Url"/>.
+    /// </summary>
+    public const int MaxButtonUrlLength = 512;
+
+    /// <summary>
     ///     Gets or sets the label of the current button.
     /// </summary>
     /// <exception cref="ArgumentException" accessor="set"><see cref="Label"/> length exceeds <see cref="MaxButtonLabelLength"/>.</exception>
@@ -70,7 +75,20 @@ public class ButtonBuilder : IInteractableComponentBuilder
     /// <summary>
     ///     Gets or sets the url of the current button.
     /// </summary>
-    public string Url { get; set; }
+    /// <exception cref="ArgumentException" accessor="set"><see cref="Url"/> length exceeds <see cref="MaxButtonUrlLength"/>.</exception>
+    public string Url
+    {
+        get => _url;
+        set
+        {
+            if (value is not null)
+            {
+                Preconditions.AtMost(value.Length, MaxButtonUrlLength, nameof(Url));
+            }
+
+            _url = value;
+        }
+    }
 
     /// <summary>
     ///     Gets or sets whether the current button is disabled.
@@ -89,6 +107,7 @@ public class ButtonBuilder : IInteractableComponentBuilder
 
     private string _label;
     private string _customId;
+    private string _url;
 
     /// <summary>
     ///     Creates a new instance of a <see cref="ButtonBuilder"/>.
