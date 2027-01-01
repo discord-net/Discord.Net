@@ -2919,7 +2919,9 @@ namespace Discord.API
 
         private static string GetEndpoint(Expression<Func<string>> endpointExpr)
         {
-            return endpointExpr.Compile()();
+            // Each request builds a new expression (a closure over its ids), so the delegate is used once:
+            // interpreting it avoids emitting and JIT-compiling a dynamic method on every request.
+            return endpointExpr.Compile(preferInterpretation: true)();
         }
         private static BucketId GetBucketId(string httpMethod, BucketIds ids, Expression<Func<string>> endpointExpr, string callingMethod)
         {
