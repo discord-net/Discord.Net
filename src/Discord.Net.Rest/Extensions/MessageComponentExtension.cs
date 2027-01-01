@@ -327,4 +327,17 @@ internal static class MessageComponentExtension
             Url = mediaItem.Url
         };
     }
+
+    internal static API.MessageComponent ToModel(this MessageComponent component)
+    {
+        return new API.MessageComponent
+        {
+            Components = component.Components.Select(c => c.ToModel()).ToArray(),
+        };
+    }
+
+    internal static MessageComponent ToEntity(this API.MessageComponent component)
+    {
+        return new MessageComponent(component.Components.Select(c => c.ToEntity()).ToList());
+    }
 }
