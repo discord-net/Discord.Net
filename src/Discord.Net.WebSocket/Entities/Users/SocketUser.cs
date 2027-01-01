@@ -108,12 +108,16 @@ namespace Discord.WebSocket
                 GlobalName = model.GlobalName.Value;
                 hasChanges = true;
             }
-            if (model.AvatarDecoration is { IsSpecified: true, Value: not null }
-                && (model.AvatarDecoration.Value.Asset != AvatarDecorationHash || model.AvatarDecoration.Value.SkuId != AvatarDecorationSkuId))
+            if (model.AvatarDecoration.IsSpecified)
             {
-                AvatarDecorationHash = model.AvatarDecoration.Value?.Asset;
-                AvatarDecorationSkuId = model.AvatarDecoration.Value?.SkuId;
-                hasChanges = true;
+                var newAvatarDecorationHash = model.AvatarDecoration.Value?.Asset;
+                var newAvatarDecorationSkuId = model.AvatarDecoration.Value?.SkuId;
+                if (newAvatarDecorationHash != AvatarDecorationHash || newAvatarDecorationSkuId != AvatarDecorationSkuId)
+                {
+                    AvatarDecorationHash = newAvatarDecorationHash;
+                    AvatarDecorationSkuId = newAvatarDecorationSkuId;
+                    hasChanges = true;
+                }
             }
 
             if (model.PrimaryGuild.IsSpecified)
