@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using Model = Discord.API.User;
+using PresenceModel = Discord.API.Presence;
 
 namespace Discord.WebSocket
 {
@@ -25,6 +27,8 @@ namespace Discord.WebSocket
         public override ulong? AvatarDecorationSkuId { get; internal set; }
         /// <inheritdoc />
         public override PrimaryGuild? PrimaryGuild { get; internal set; }
+        private List<WeakReference<SocketPresence>> _presences;
+
         /// <inheritdoc />
         internal override SocketPresence Presence { get; set; }
         /// <inheritdoc />
@@ -48,6 +52,35 @@ namespace Discord.WebSocket
             var entity = new SocketGlobalUser(discord, model.Id);
             entity.Update(state, model);
             return entity;
+        }
+
+        internal override void Update(PresenceModel model) => UpdatePresence(model);
+
+        internal SocketPresence UpdatePresence(PresenceModel model)
+        {
+            var candidate = SocketPresence.Create(model);
+
+            lock (_lockObj)
+            {
+                _presences ??= [];
+                SocketPresence match = null;
+                for (var i = _presences.Count - 1; i >= 0; i--)
+                {
+                    if (!_presences[i].TryGetTarget(out var presence))
+                        _presences.RemoveAt(i);
+                    else if (SocketPresenceComparer.AreEquivalent(presence, candidate))
+                        match = presence;
+                }
+
+                if (match is null)
+                {
+                    match = candidate;
+                    _presences.Add(new WeakReference<SocketPresence>(match));
+                }
+
+                Presence = match;
+                return match;
+            }
         }
 
         internal void AddRef()

@@ -13,6 +13,8 @@ namespace Discord.WebSocket
     [DebuggerDisplay(@"{DebuggerDisplay,nq}")]
     public class SocketPresence : IPresence
     {
+        internal static readonly SocketPresence Empty = new SocketPresence();
+
         /// <inheritdoc />
         public UserStatus Status { get; private set; }
         /// <inheritdoc />
@@ -35,7 +37,7 @@ namespace Discord.WebSocket
             return entity;
         }
 
-        internal void Update(Model model)
+        private void Update(Model model)
         {
             Status = model.Status;
             ActiveClients = ConvertClientTypesDict(model.ClientStatus.GetValueOrDefault()) ?? ImmutableArray<ClientType>.Empty;

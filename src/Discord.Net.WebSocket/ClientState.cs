@@ -86,6 +86,9 @@ namespace Discord.WebSocket
                     case SocketGroupChannel _:
                         _groupChannels.TryRemove(id);
                         break;
+                    case SocketThreadChannel threadChannel:
+                        threadChannel.ReleaseUserReferences();
+                        break;
                 }
                 return channel;
             }
